@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Language - GroundUp</title>
+<meta name="theme-color" content="#05070d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235eead4'/%3E%3Crect x='9' y='9' width='14' height='14' rx='3' fill='%2305070d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/lessons.css">
+<link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+<div class="page">
+  <div class="backdrop" aria-hidden="true">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-3"></div>
+    <div class="grid"></div>
+  </div>
+
+  <header class="wrap topbar">
+    <a class="brand" href="home.html">
+      <span class="brand-mark" aria-hidden="true"></span>
+      GroundUp
+    </a>
+    <div class="topbar-actions">
+      <a class="head-link" href="software.html">Software</a>
+    </div>
+  </header>
+
+  <main class="wrap home-main">
+    <a class="back-link" href="software.html">&larr; Software</a>
+
+    <div id="language-body">
+      <h1 id="language-name">Language</h1>
+      <p class="page-sub" id="language-what"></p>
+      <p class="page-sub" id="language-used"></p>
+      <p class="page-sub" id="language-progress">0 of 12 done</p>
+      <p class="mode-note progress-hint" id="progress-hint" hidden><a href="login.html">Log in</a> to save your progress on any device.</p>
+
+      <div id="course-map"></div>
+    </div>
+
+    <div id="language-missing" hidden>
+      <h1>Language not found</h1>
+      <p class="page-sub">This language does not exist. Go back to the software page.</p>
+      <a class="btn" href="software.html">Open software</a>
+    </div>
+  </main>
+
+  <footer class="wrap site-foot">
+    <p>GroundUp. Learn by doing.</p>
+  </footer>
+</div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/languages-data.js"></script>
+<script src="assets/js/progress.js"></script>
+<script src="assets/js/language.js"></script>
+<script src="assets/js/pwa.js"></script>
+</body>
+</html>
