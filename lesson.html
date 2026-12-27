@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson - GroundUp</title>
+<meta name="theme-color" content="#05070d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235eead4'/%3E%3Crect x='9' y='9' width='14' height='14' rx='3' fill='%2305070d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+<div class="page">
+  <div class="backdrop" aria-hidden="true">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-3"></div>
+    <div class="grid"></div>
+  </div>
+
+  <header class="wrap topbar">
+    <a class="brand" href="home.html">
+      <span class="brand-mark" aria-hidden="true"></span>
+      GroundUp
+    </a>
+    <div class="topbar-actions">
+      <a class="head-link" href="lessons.html">Lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap home-main">
+    <a class="back-link" href="lessons.html">&larr; All lessons</a>
+
+    <article id="lesson-body" hidden>
+      <p class="eyebrow lesson-eyebrow" id="lesson-number"></p>
+      <h1 id="lesson-title"></h1>
+      <p class="page-sub" id="lesson-summary"></p>
+      <p class="mode-note progress-hint" id="progress-hint" hidden><a href="login.html">Log in</a> to save your progress on any device.</p>
+
+      <div class="lesson-content" id="lesson-content"></div>
+
+      <div class="try-box">
+        <p class="section-title">Try it</p>
+        <p id="lesson-try"></p>
+      </div>
+
+      <p class="section-title">Quick check</p>
+      <ol class="check-list" id="lesson-checks"></ol>
+
+      <div class="lesson-actions">
+        <button class="btn btn-block" id="mark-done" type="button">Mark as done</button>
+        <p class="done-note" id="done-note" hidden>Done. Nice work.</p>
+      </div>
+
+      <nav class="lesson-nav" aria-label="Next lesson">
+        <a id="next-lesson" href="lessons.html" hidden></a>
+      </nav>
+    </article>
+
+    <div id="lesson-missing" hidden>
+      <h1>Lesson not found</h1>
+      <p class="page-sub">This lesson does not exist. Go back to the lesson list.</p>
+      <a class="btn" href="lessons.html">Open lessons</a>
+    </div>
+  </main>
+
+  <footer class="wrap site-foot">
+    <p>GroundUp. Learn by doing.</p>
+  </footer>
+</div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/lessons-data.js"></script>
+<script src="assets/js/progress.js"></script>
+<script src="assets/js/lesson.js"></script>
+<script src="assets/js/pwa.js"></script>
+</body>
+</html>
