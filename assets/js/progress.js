@@ -46,14 +46,20 @@
     if (!done || typeof done !== "object" || Array.isArray(done)) return out;
     Object.keys(done).forEach(function (key) {
       if (!done[key]) return;
-      out[key] = true;
       var mapped = OLD_TO_NEW[key];
-      if (mapped) out[mapped] = true;
       if (key.indexOf(PREFIX) === 0) {
         var id = key.slice(PREFIX.length);
         var newId = OLD_TO_NEW[id];
-        if (newId) out[PREFIX + newId] = true;
+        if (newId) {
+          out[PREFIX + newId] = true;
+          return;
+        }
       }
+      if (mapped) {
+        out[mapped] = true;
+        return;
+      }
+      out[key] = true;
     });
     return out;
   }
