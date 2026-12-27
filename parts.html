@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parts - GroundUp</title>
+<meta name="theme-color" content="#05070d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235eead4'/%3E%3Crect x='9' y='9' width='14' height='14' rx='3' fill='%2305070d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/lessons.css">
+<link rel="stylesheet" href="assets/css/parts.css">
+<link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+<div class="page">
+  <div class="backdrop" aria-hidden="true">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-3"></div>
+    <div class="grid"></div>
+  </div>
+
+  <header class="wrap topbar">
+    <a class="brand" href="home.html">
+      <span class="brand-mark" aria-hidden="true"></span>
+      GroundUp
+    </a>
+    <div class="topbar-actions">
+      <a class="head-link" href="hardware.html">Hardware</a>
+    </div>
+  </header>
+
+  <main class="wrap home-main">
+    <a class="back-link" href="hardware.html">&larr; Hardware</a>
+
+    <h1>Parts</h1>
+    <p class="page-sub">Every part, how it works and how to use it.</p>
+    <p class="page-sub" id="parts-count">Loading parts...</p>
+
+    <nav class="part-jump" aria-label="Part groups">
+      <a href="#tools-and-safety">Tools</a>
+      <a href="#power">Power</a>
+      <a href="#basic-parts">Basic</a>
+      <a href="#semiconductors-and-ics">ICs</a>
+      <a href="#sensors">Sensors</a>
+      <a href="#actuators-and-outputs">Outputs</a>
+      <a href="#breadboarding-and-modules">Modules</a>
+    </nav>
+
+    <div id="parts-groups"></div>
+  </main>
+
+  <footer class="wrap site-foot">
+    <p>GroundUp. Learn by doing.</p>
+  </footer>
+</div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/parts-data.js"></script>
+<script src="assets/js/parts.js"></script>
+<script src="assets/js/pwa.js"></script>
+</body>
+</html>
