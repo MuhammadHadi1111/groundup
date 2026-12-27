@@ -12,5 +12,5 @@
  * See worker/README.md for the full steps.
  */
 window.GROUNDUP_CONFIG = {
-  apiUrl: ""
+  apiUrl: "https://groundup-api.muhammadfha86.workers.dev"
 };
