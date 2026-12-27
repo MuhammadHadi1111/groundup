@@ -188,3 +188,18 @@
   font-weight: 600;
   text-decoration: none;
 }
+
+/* ---------- language course map ---------- */
+
+.lesson-card.is-soon {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.code-box {
+  white-space: pre-wrap;
+  overflow-x: hidden;
+  word-break: break-word;
+}
+
+.more-line { margin-top: 4px; }
