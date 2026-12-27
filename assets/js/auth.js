@@ -12,6 +12,8 @@
  *   GroundUp.currentUser()
  *   GroundUp.refresh()    // checks a saved cloud session
  *   GroundUp.guard()      // sends a visitor to login.html when not logged in
+ *   GroundUp.getProgress()          // reads saved progress from the worker
+ *   GroundUp.saveProgress(key, val) // saves one progress item in the worker
  *
  * Every call returns a Promise with { ok, user, message }.
  */
@@ -233,6 +235,54 @@
     });
   }
 
+  /* ---------- progress helpers (worker only) ---------- */
+
+  function cloudGetProgress() {
+    var token = readToken();
+    if (!token) return Promise.resolve({ ok: false, notSignedIn: true });
+    return api("/progress", { token: token }).then(function (res) {
+      if (res.status === 401) {
+        clearCloudSession();
+        return { ok: false, notSignedIn: true };
+      }
+      if (res.status !== 200 || !res.data || !Array.isArray(res.data.progress)) {
+        return { ok: false, error: "server" };
+      }
+      return { ok: true, progress: res.data.progress };
+    }).catch(function () {
+      return { ok: false, offline: true };
+    });
+  }
+
+  function cloudSaveProgress(key, value) {
+    var token = readToken();
+    if (!token) return Promise.resolve({ ok: false, notSignedIn: true });
+    return api("/progress", {
+      method: "PUT",
+      token: token,
+      body: { key: String(key), value: String(value) }
+    }).then(function (res) {
+      if (res.status === 200 && res.data && res.data.ok) return { ok: true };
+      if (res.status === 401) {
+        clearCloudSession();
+        return { ok: false, notSignedIn: true };
+      }
+      return { ok: false, error: "server" };
+    }).catch(function () {
+      return { ok: false, offline: true };
+    });
+  }
+
+  function getProgress() {
+    if (!cloud) return Promise.resolve({ ok: false, localMode: true });
+    return cloudGetProgress();
+  }
+
+  function saveProgress(key, value) {
+    if (!cloud) return Promise.resolve({ ok: false, localMode: true });
+    return cloudSaveProgress(key, value);
+  }
+
   /* ---------- public API ---------- */
 
   function signUp(input) {
@@ -352,6 +402,8 @@
     logOut: logOut,
     currentUser: currentUser,
     refresh: refresh,
-    guard: guard
+    guard: guard,
+    getProgress: getProgress,
+    saveProgress: saveProgress
   };
 })();
