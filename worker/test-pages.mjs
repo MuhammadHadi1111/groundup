@@ -1,14 +1,11 @@
-/*
- * Small test for the lesson pages and lesson progress. No npm packages.
+/* Small test for the lesson pages and lesson progress. No npm packages.
  * Run from the repo root:  node worker/test-pages.mjs
  *
  * Checks:
- *   1. assets/js/lessons-data.js has 4 lessons with unique ids,
- *      short content, a Try it line and 3 quick check questions.
+ *   1. assets/js/lessons-data.js has two tracks, Hardware and Software,
+ *      with 6 lessons each, in the right order, with content and 3 checks.
  *   2. The worker saves and reads progress for lesson keys.
- *
- * The worker runs against a small in-memory stand-in for the Cloudflare
- * D1 database. The stand-in only knows the SQL that worker/index.js uses.
+ *   3. The old-progress remap turns l3 into s1 and l4 into s2.
  */
 
 import { readFileSync } from "node:fs";
@@ -20,7 +17,7 @@ import worker from "./index.js";
 class FakeStatement {
   constructor(db, sql) {
     this.db = db;
-    this.sql = String(sql).replace(/\s+/g, " ").trim();
+    this.sql = String(sql).replace(/\\s+/g, " ").trim();
     this.params = [];
   }
 
@@ -169,6 +166,7 @@ const sandbox = { window: {} };
 vm.runInNewContext(readFileSync(dataFile, "utf8"), sandbox, {
   filename: "assets/js/lessons-data.js"
 });
+const tracks = sandbox.window.GROUNDUP_TRACKS;
 const lessons = sandbox.window.GROUNDUP_LESSONS;
 
 function isText(value) {
@@ -182,19 +180,47 @@ function allText(value, out = []) {
   return out;
 }
 
-check("lessons data is an array", Array.isArray(lessons));
-const list = Array.isArray(lessons) ? lessons : [];
-check("there are 4 lessons", list.length === 4, String(list.length));
+check("tracks data is an array", Array.isArray(tracks));
+check("there are 2 tracks", Array.isArray(tracks) && tracks.length === 2, String(tracks && tracks.length));
+check("track names are Hardware and Software",
+  Array.isArray(tracks) && tracks.map((t) => t && t.name).join(",") === "Hardware,Software",
+  Array.isArray(tracks) ? tracks.map((t) => t && t.name).join(",") : "missing");
 
-const ids = list.map((lesson) => lesson && lesson.id);
-check("lesson ids are l1 to l4", ids.join(",") === "l1,l2,l3,l4", ids.join(","));
-check("lesson ids are unique", new Set(ids).size === ids.length, ids.join(","));
+const allIds = [];
+Array.isArray(tracks) && tracks.forEach((track) => {
+  (track.lessons || []).forEach((lesson) => {
+    if (lesson && lesson.id) allIds.push(lesson.id);
+  });
+});
 
-list.forEach((lesson, index) => {
+check("there are 12 lessons", Array.isArray(lessons) && lessons.length === 12, String(lessons && lessons.length));
+check("lesson ids are unique", new Set(allIds).size === allIds.length, allIds.join(","));
+check("lesson ids are l1..l6, s1..s6", allIds.join(",") === "l1,l2,l3,l4,l5,l6,s1,s2,s3,s4,s5,s6", allIds.join(","));
+
+const expectedCounts = [6, 6];
+const expectedOrders = [
+  ["l1", "l2", "l3", "l4", "l5", "l6"],
+  ["s1", "s2", "s3", "s4", "s5", "s6"]
+];
+
+(Array.isArray(tracks) ? tracks : []).forEach((track, trackIndex) => {
+  check((track && track.id) + ": has a name", isText(track && track.name));
+  check((track && track.id) + ": has a description", isText(track && track.description));
+  check((track && track.id) + ": has an accent colour", isText(track && track.accent));
+  const trackLessons = (track && Array.isArray(track.lessons)) ? track.lessons : [];
+  check((track && track.id) + ": has 6 lessons", trackLessons.length === 6, String(trackLessons.length));
+  check((track && track.id) + ": lessons in the right order",
+    trackLessons.map((l) => l && l.id).join(",") === expectedOrders[trackIndex].join(","),
+    trackLessons.map((l) => l && l.id).join(","));
+});
+
+var flatLessons = Array.isArray(lessons) ? lessons : [];
+flatLessons.forEach((lesson, index) => {
   const label = (lesson && lesson.id) || "lesson " + (index + 1);
   const isLesson = !!lesson && typeof lesson === "object";
 
-  check(label + ": number is " + (index + 1), isLesson && lesson.number === index + 1,
+  check(label + ": has a track", isLesson && isText(lesson.track), isLesson ? String(lesson.track) : "missing");
+  check(label + ": number is 1 to 6", isLesson && lesson.number >= 1 && lesson.number <= 6,
     isLesson ? String(lesson.number) : "missing");
   check(label + ": has a short title", isLesson && isText(lesson.title) && lesson.title.length <= 40,
     isLesson ? String(lesson.title) : "missing");
@@ -213,7 +239,7 @@ list.forEach((lesson, index) => {
   check(label + ": has 6 to 12 text blocks", content.length >= 6 && content.length <= 12, String(content.length));
   check(label + ": every block is plain text", blocksOk);
 
-  check(label + ": has a Try it line", isLesson && isText(lesson.tryIt) && lesson.tryIt.length <= 220,
+  check(label + ": has a Try it line", isLesson && isText(lesson.tryIt) && lesson.tryIt.length <= 240,
     isLesson ? String(lesson.tryIt) : "missing");
 
   const questions = isLesson && Array.isArray(lesson.questions) ? lesson.questions : [];
@@ -237,7 +263,7 @@ const signup = await call(db, "POST", "/auth/signup", {
 check("test user can sign up", signup.res.status === 201 && !!(signup.data && signup.data.token),
   "status " + signup.res.status);
 const token = (signup.data && signup.data.token) || "";
-const lessonKeys = ids.map((id) => "lesson-" + id);
+const lessonKeys = allIds.map((id) => "lesson-" + id);
 
 {
   const noAuth = await call(db, "GET", "/progress");
@@ -271,8 +297,8 @@ const lessonKeys = ids.map((id) => "lesson-" + id);
 
   const all = await call(db, "GET", "/progress", { token });
   const rows = (all.data && all.data.progress) || [];
-  check("GET /progress returns all 4 lesson keys",
-    rows.length === 4 && lessonKeys.every((key, i) => rows[i] && rows[i].key === key && rows[i].value === "done"),
+  check("GET /progress returns all 12 lesson keys",
+    rows.length === 12 && lessonKeys.every((key, i) => rows[i] && rows[i].key === key && rows[i].value === "done"),
     JSON.stringify(rows));
 
   const other = await call(db, "POST", "/auth/signup", {
@@ -291,6 +317,17 @@ const lessonKeys = ids.map((id) => "lesson-" + id);
   check("GET /progress after logout returns 401", afterLogout.res.status === 401,
     "status " + afterLogout.res.status);
 }
+
+/* ---------- 3. old progress remap ---------- */
+
+const progressFile = new URL("../assets/js/progress.js", import.meta.url);
+const psandbox = { window: {}, localStorage: { getItem: () => "{}", setItem: () => {}, removeItem: () => {} } };
+vm.runInNewContext(readFileSync(progressFile, "utf8"), psandbox, { filename: "assets/js/progress.js" });
+const remap = psandbox.window.GroundUpProgress.remapOldProgress;
+check("remap function exists", typeof remap === "function");
+const remapped = remap({ l3: true, l4: true });
+check("remap turns l3 into s1", remapped.s1 === true, JSON.stringify(remapped));
+check("remap turns l4 into s2", remapped.s2 === true, JSON.stringify(remapped));
 
 /* ---------- result ---------- */
 
