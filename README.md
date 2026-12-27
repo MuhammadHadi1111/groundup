@@ -2,7 +2,7 @@
 
 Free lessons on hardware and software for complete beginners.
 
-This is the first version: a landing page and real accounts. Lessons come next.
+This is the first version: a landing page, real accounts and the first four lessons.
 
 ## Pages
 
@@ -11,7 +11,9 @@ This is the first version: a landing page and real accounts. Lessons come next.
 | `index.html` | Landing page with the sign up button |
 | `signup.html` | Make an account (name, email, password) |
 | `login.html` | Log in |
-| `home.html` | Your page after login, with coming soon cards |
+| `home.html` | Your page after login, with a Lessons link and topic cards |
+| `lessons.html` | List of lessons, each with a Done mark when finished |
+| `lesson.html` | One lesson: short text, a Try it line, a quick check and Mark as done |
 
 ## Run it on your computer
 
@@ -41,19 +43,31 @@ window.GROUNDUP_CONFIG = {
 
 Read [worker/README.md](worker/README.md) or [docs/ACCOUNTS.md](docs/ACCOUNTS.md) for the steps.
 
+## Lessons and progress
+
+Lesson text is in `assets/js/lessons-data.js`. It is a plain list, so a new lesson is a new entry in that file.
+
+When you are signed in, a finished lesson is saved in the worker with `PUT /progress`, key `lesson-<id>` and value `done`. When you are signed out or offline, progress stays on the device in localStorage under `groundup_done_local`. Saved device progress goes to the account the next time the page loads online.
+
 ## Files
 
 ```
 assets/css/style.css   All styles. Dark theme, mobile first.
+assets/css/lessons.css Lesson list and lesson page styles.
 assets/js/config.js    Server address. Empty means local mode.
 assets/js/auth.js      Sign up, log in, log out, session.
 assets/js/forms.js     Connects the forms to auth.js.
 assets/js/home.js      Home page greeting and log out.
 assets/js/landing.js   Changes the landing button when logged in.
+assets/js/lessons-data.js  The four lessons: text, Try it, quick check.
+assets/js/progress.js  Lesson progress: worker when signed in, device otherwise.
+assets/js/lessons.js   Lessons list page.
+assets/js/lesson.js    One lesson page.
 sw.js                  Service worker. Opens the site with no internet.
 worker/index.js        Accounts server for Cloudflare Workers.
 worker/schema.sql      Database tables for Cloudflare D1.
 worker/test.mjs        Small test for the worker.
+worker/test-pages.mjs  Small test for the lessons data and lesson progress.
 docs/ACCOUNTS.md       How to turn on real cloud accounts.
 ```
 
@@ -64,7 +78,7 @@ Push the files to a public repo, then turn on Pages: Settings, Pages, Source: De
 
 ## Next steps
 
-1. Hardware and software lesson pages, in simple English.
+1. More hardware and software lessons, in simple English.
 2. A parts list grouped by level.
 3. Projects, from a blinking LED to a weather station.
 4. A code editor that runs in the browser.
