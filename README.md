@@ -31,26 +31,29 @@ Accounts work in two modes. Both modes hide the details behind one small file: `
 
 **Local mode (on by default).** The account is saved in this browser only, on this device. It is a first version, not a shared account. If the browser data is cleared, the account is gone.
 
-**Cloud mode (real accounts).** Set two values in `assets/js/config.js`:
+**Cloud mode (real accounts).** A small Cloudflare Worker in the `worker/` folder runs the accounts. It uses a Cloudflare D1 database and no npm packages. Put your worker address in `assets/js/config.js`:
 
 ```js
 window.GROUNDUP_CONFIG = {
-  supabaseUrl: "https://your-project.supabase.co",
-  supabaseKey: "your-anon-public-key"
+  apiUrl: "https://groundup-api.muhammadfha86.workers.dev"
 };
 ```
 
-Read [docs/ACCOUNTS.md](docs/ACCOUNTS.md) for the steps.
+Read [worker/README.md](worker/README.md) or [docs/ACCOUNTS.md](docs/ACCOUNTS.md) for the steps.
 
 ## Files
 
 ```
 assets/css/style.css   All styles. Dark theme, mobile first.
-assets/js/config.js    Cloud settings. Empty means local mode.
+assets/js/config.js    Server address. Empty means local mode.
 assets/js/auth.js      Sign up, log in, log out, session.
 assets/js/forms.js     Connects the forms to auth.js.
 assets/js/home.js      Home page greeting and log out.
 assets/js/landing.js   Changes the landing button when logged in.
+sw.js                  Service worker. Opens the site with no internet.
+worker/index.js        Accounts server for Cloudflare Workers.
+worker/schema.sql      Database tables for Cloudflare D1.
+worker/test.mjs        Small test for the worker.
 docs/ACCOUNTS.md       How to turn on real cloud accounts.
 ```
 
@@ -62,5 +65,6 @@ Push the files to a public repo, then turn on Pages: Settings, Pages, Source: De
 ## Next steps
 
 1. Hardware and software lesson pages, in simple English.
-2. Projects, from a blinking LED to a weather station.
-3. A code editor that runs in the browser.
+2. A parts list grouped by level.
+3. Projects, from a blinking LED to a weather station.
+4. A code editor that runs in the browser.
