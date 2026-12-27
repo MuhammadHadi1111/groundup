@@ -116,7 +116,7 @@ check("pure helper getLessonNextTarget returns hardware.html for last hardware l
 /* ---------- 6. sw.js is bumped to v8 ---------- */
 
 const sw = read("sw.js");
-check("sw.js VERSION is v8", /VERSION\s*=\s*"v8"/.test(sw));
+check("sw.js VERSION is v9", /VERSION\s*=\s*"v9"/.test(sw));
 
 console.log("");
 console.log(passed + " passed, " + failed + " failed");
