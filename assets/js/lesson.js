@@ -6,12 +6,64 @@
 (function () {
   "use strict";
 
+  function trackPage(trackId) {
+    return String(trackId || "") + ".html";
+  }
+
+  function trackName(trackId) {
+    if (trackId === "hardware") return "Hardware";
+    if (trackId === "software") return "Software";
+    return String(trackId || "");
+  }
+
+  function backTarget(trackId) {
+    return trackPage(trackId);
+  }
+
+  function backText(trackId) {
+    return "\u2190 " + trackName(trackId);
+  }
+
+  function nextTarget(trackId, nextId, isLast) {
+    if (nextId) return "lesson.html?l=" + encodeURIComponent(nextId);
+    if (isLast) return trackPage(trackId);
+    return null;
+  }
+
+  function nextText(trackId, nextTitle, isLast) {
+    if (nextTitle) return "Next: " + nextTitle + " \u2192";
+    if (isLast) return "Back to " + trackName(trackId) + " lessons \u2192";
+    return "";
+  }
+
+  var lessonLinks = {
+    trackPage: trackPage,
+    trackName: trackName,
+    backTarget: backTarget,
+    backText: backText,
+    nextTarget: nextTarget,
+    nextText: nextText,
+    getBackTarget: backTarget,
+    getNextTarget: function (trackId, nextId, isLast) {
+      return nextTarget(trackId, nextId, isLast);
+    }
+  };
+
+  window.GroundUpLessonLinks = lessonLinks;
+  window.GROUNDUP_LESSON_LINKS = lessonLinks;
+  window.GroundUpLessonNav = lessonLinks;
+  window.getLessonBackTarget = backTarget;
+  window.getLessonNextTarget = function (trackId, nextId, isLast) {
+    return nextTarget(trackId, nextId, isLast);
+  };
+
   function byId(id) {
     return document.getElementById(id);
   }
 
   function lessonIdFromAddress() {
     try {
+      if (typeof window === "undefined" || !window.location) return "";
       return new URLSearchParams(window.location.search).get("l") || "";
     } catch (e) {
       return "";
@@ -120,6 +172,7 @@
   }
 
   function onReady() {
+    if (typeof document === "undefined" || typeof location === "undefined") return;
     var id = lessonIdFromAddress();
     if (!id) {
       location.replace("lessons.html");
@@ -143,7 +196,16 @@
     if (trackEl && found.track) trackEl.textContent = found.track.name;
 
     var backLink = document.querySelector(".back-link");
-    if (backLink && found.track) backLink.href = found.track.id + ".html";
+    if (backLink && found.track) {
+      backLink.href = lessonLinks.backTarget(found.track.id);
+      backLink.textContent = lessonLinks.backText(found.track.id);
+    }
+
+    var headLink = document.querySelector(".head-link");
+    if (headLink && found.track) {
+      headLink.href = lessonLinks.backTarget(found.track.id);
+      headLink.textContent = lessonLinks.backText(found.track.id);
+    }
 
     byId("lesson-number").textContent = "Lesson " + lesson.number;
     byId("lesson-title").textContent = lesson.title;
@@ -161,14 +223,12 @@
     var nextLink = byId("next-lesson");
     if (nextLink) {
       if (found.next) {
-        nextLink.href = "lesson.html?l=" + encodeURIComponent(found.next.id);
-        nextLink.textContent = "Next: " + found.next.title + " \u2192";
+        nextLink.href = lessonLinks.nextTarget(found.track.id, found.next.id, found.isLast);
+        nextLink.textContent = lessonLinks.nextText(found.track.id, found.next.title, found.isLast);
         nextLink.hidden = false;
       } else if (found.track) {
-        var otherId = found.track.id === "hardware" ? "software" : "hardware";
-        var otherName = found.track.id === "hardware" ? "Software" : "Hardware";
-        nextLink.href = otherId + ".html";
-        nextLink.textContent = "Next: " + otherName + " lessons \u2192";
+        nextLink.href = lessonLinks.nextTarget(found.track.id, null, found.isLast);
+        nextLink.textContent = lessonLinks.nextText(found.track.id, null, found.isLast);
         nextLink.hidden = false;
       }
     }
@@ -199,9 +259,11 @@
     }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", onReady);
-  } else {
-    onReady();
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", onReady);
+    } else {
+      onReady();
+    }
   }
 })();
