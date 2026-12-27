@@ -1,1 +1,1 @@
-Hello World
+/* GroundUp language data.
