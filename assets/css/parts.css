@@ -1,0 +1,118 @@
+/* GroundUp parts library styles. Mobile first. */
+
+.part-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 22px;
+}
+
+.part-jump a {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.part-jump a:hover { color: var(--ink); border-color: rgba(255,255,255,0.3); }
+
+.part-group { margin-bottom: 28px; }
+
+.part-group h2 {
+  font-size: 1.1rem;
+  margin-bottom: 10px;
+  color: var(--teal);
+}
+
+.part-cards {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.part-card {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.part-card-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.part-card-link:hover h3 { color: var(--teal); }
+
+.part-card h3 {
+  font-size: 1.02rem;
+  margin: 0 0 4px;
+}
+
+.part-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.part-read {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--teal);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.part-section { margin: 22px 0; }
+
+.part-section h2 {
+  font-size: 1.05rem;
+  margin-bottom: 8px;
+  color: var(--teal);
+}
+
+.part-section p { margin: 0 0 10px; }
+
+.part-steps {
+  margin: 0;
+  padding-left: 22px;
+}
+
+.part-steps li { margin-bottom: 8px; }
+
+.part-tag {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.part-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.part-nav a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.card-note {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
