@@ -19,10 +19,20 @@
   }
 
   function findLesson(id) {
-    var lessons = window.GROUNDUP_LESSONS || [];
-    for (var i = 0; i < lessons.length; i++) {
-      if (lessons[i].id === id) {
-        return { lesson: lessons[i], next: lessons[i + 1] || null };
+    var tracks = window.GROUNDUP_TRACKS || [];
+    for (var t = 0; t < tracks.length; t++) {
+      var lessons = tracks[t].lessons || [];
+      for (var i = 0; i < lessons.length; i++) {
+        if (lessons[i].id === id) {
+          var next = (i + 1 < lessons.length) ? lessons[i + 1] : null;
+          return { lesson: lessons[i], next: next, track: tracks[t], isLast: i === lessons.length - 1 };
+        }
+      }
+    }
+    var flat = window.GROUNDUP_LESSONS || [];
+    for (var j = 0; j < flat.length; j++) {
+      if (flat[j].id === id) {
+        return { lesson: flat[j], next: null, track: null, isLast: true };
       }
     }
     return null;
@@ -129,6 +139,12 @@
     var lesson = found.lesson;
     document.title = lesson.title + " - GroundUp";
 
+    var trackEl = byId("lesson-track");
+    if (trackEl && found.track) trackEl.textContent = found.track.name;
+
+    var backLink = document.querySelector(".back-link");
+    if (backLink && found.track) backLink.href = found.track.id + ".html";
+
     byId("lesson-number").textContent = "Lesson " + lesson.number;
     byId("lesson-title").textContent = lesson.title;
     byId("lesson-summary").textContent = lesson.summary;
@@ -143,10 +159,18 @@
     renderChecks(lesson.questions);
 
     var nextLink = byId("next-lesson");
-    if (nextLink && found.next) {
-      nextLink.href = "lesson.html?l=" + encodeURIComponent(found.next.id);
-      nextLink.textContent = "Next: " + found.next.title + " \u2192";
-      nextLink.hidden = false;
+    if (nextLink) {
+      if (found.next) {
+        nextLink.href = "lesson.html?l=" + encodeURIComponent(found.next.id);
+        nextLink.textContent = "Next: " + found.next.title + " \u2192";
+        nextLink.hidden = false;
+      } else if (found.track) {
+        var otherId = found.track.id === "hardware" ? "software" : "hardware";
+        var otherName = found.track.id === "hardware" ? "Software" : "Hardware";
+        nextLink.href = otherId + ".html";
+        nextLink.textContent = "Next: " + otherName + " lessons \u2192";
+        nextLink.hidden = false;
+      }
     }
 
     if (body) body.hidden = false;
