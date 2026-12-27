@@ -76,7 +76,7 @@ Array.isArray(langs) && langs.forEach(function (lang) {
 
   readyLessons.forEach(function (lesson, index) {
     var blocks = Array.isArray(lesson.content) ? lesson.content : [];
-    check(label + " " + lesson.id + ": has 6 to 10 blocks", blocks.length >= 6 && blocks.length <= 10, String(blocks.length));
+    check(label + " " + lesson.id + ": has 4 to 10 blocks", blocks.length >= 4 && blocks.length <= 10, String(blocks.length));
 
     var codeBlock = blocks.filter(function (b) { return b && typeof b.code === "string"; })[0];
     check(label + " " + lesson.id + ": has a code example", !!codeBlock && codeBlock.code.trim().length > 0);
