@@ -2,14 +2,15 @@
  * GroundUp accounts.
  *
  * Two modes, same calls:
- *   cloud  - real accounts with Supabase (when config.js has a URL and key)
- *   local  - accounts saved in this browser only (when config is empty)
+ *   cloud  - real accounts with the GroundUp worker (when config.js has apiUrl)
+ *   local  - accounts saved in this browser only (when apiUrl is empty)
  *
  * Calls:
  *   GroundUp.signUp({ name, email, password })
  *   GroundUp.logIn({ email, password })
  *   GroundUp.logOut()
  *   GroundUp.currentUser()
+ *   GroundUp.refresh()    // checks a saved cloud session
  *   GroundUp.guard()      // sends a visitor to login.html when not logged in
  *
  * Every call returns a Promise with { ok, user, message }.
@@ -18,21 +19,28 @@
   "use strict";
 
   var cfg = window.GROUNDUP_CONFIG || {};
-  var cloud = !!(cfg.supabaseUrl && cfg.supabaseKey);
+  var cloud = !!(cfg.apiUrl && String(cfg.apiUrl).trim());
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  var OFFLINE_MESSAGE = "Log in needs internet.";
+  var WRONG_MESSAGE = "Email or password is not right.";
+
+  /* Keys for real accounts. Only the token and the name/email are saved. */
+  var TOKEN_KEY = "groundup_token";
+  var USER_KEY = "groundup_user";
+
+  /* Old keys for device-only accounts. */
   var SESSION_KEY = "groundup.session";
   var USERS_KEY = "groundup.local.users";
 
-  function readUsers() {
+  /* When real accounts are on, old device-only data is not used any more. */
+  if (cloud) {
     try {
-      return JSON.parse(localStorage.getItem(USERS_KEY) || "{}");
-    } catch (e) {
-      return {};
-    }
+      localStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(USERS_KEY);
+    } catch (e) {}
   }
 
-  function saveUsers(users) {
-    localStorage.setItem(USERS_KEY, JSON.stringify(users));
-  }
+  /* ---------- small text helpers ---------- */
 
   function cleanEmail(email) {
     return String(email || "").trim().toLowerCase();
@@ -44,6 +52,20 @@
 
   function nameFromEmail(email) {
     return cleanEmail(email).split("@")[0] || "friend";
+  }
+
+  /* ---------- local mode helpers (device only) ---------- */
+
+  function readUsers() {
+    try {
+      return JSON.parse(localStorage.getItem(USERS_KEY) || "{}");
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveUsers(users) {
+    localStorage.setItem(USERS_KEY, JSON.stringify(users));
   }
 
   /* A small one-way hash. Good enough for local mode only. */
@@ -70,8 +92,6 @@
     }).join("");
   }
 
-  /* ---------- session ---------- */
-
   function saveSession(session) {
     if (session) {
       localStorage.setItem(SESSION_KEY, JSON.stringify(session));
@@ -88,19 +108,20 @@
     }
   }
 
-  /* ---------- cloud mode helpers ---------- */
+  /* ---------- cloud mode helpers (worker) ---------- */
+
+  function apiBase() {
+    return String(cfg.apiUrl || "").trim().replace(/\/+$/, "");
+  }
 
   function api(path, options) {
     options = options || {};
-    var headers = {
-      "apikey": cfg.supabaseKey,
-      "Content-Type": "application/json"
-    };
+    var headers = { "Content-Type": "application/json" };
     if (options.token) headers.Authorization = "Bearer " + options.token;
-    return fetch(cfg.supabaseUrl.replace(/\/$/, "") + path, {
+    return fetch(apiBase() + path, {
       method: options.method || "GET",
       headers: headers,
-      body: options.body ? JSON.stringify(options.body) : undefined
+      body: options.body !== undefined ? JSON.stringify(options.body) : undefined
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
         return { status: res.status, data: data };
@@ -108,55 +129,145 @@
     });
   }
 
-  function toUser(raw) {
-    return {
-      name: (raw.user_metadata && raw.user_metadata.name) || nameFromEmail(raw.email),
-      email: raw.email
-    };
+  function saveCloudSession(token, user) {
+    if (token) localStorage.setItem(TOKEN_KEY, token);
+    if (user) {
+      localStorage.setItem(USER_KEY, JSON.stringify({ name: user.name, email: user.email }));
+    }
+  }
+
+  function clearCloudSession() {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+  }
+
+  function readToken() {
+    return localStorage.getItem(TOKEN_KEY) || "";
+  }
+
+  function readCloudUser() {
+    try {
+      var user = JSON.parse(localStorage.getItem(USER_KEY) || "null");
+      if (!user || !user.email) return null;
+      return { name: user.name || nameFromEmail(user.email), email: user.email };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function cloudSignUp(name, email, password) {
+    return api("/auth/signup", {
+      method: "POST",
+      body: { name: name, email: email, password: password }
+    }).then(function (res) {
+      if (res.status === 201 && res.data.token && res.data.user) {
+        var user = { name: res.data.user.name, email: res.data.user.email };
+        saveCloudSession(res.data.token, user);
+        return { ok: true, user: user };
+      }
+      if (res.status === 409) {
+        return { ok: false, message: res.data.message || "That email is already used. Try logging in." };
+      }
+      if (res.status === 400) {
+        return { ok: false, message: res.data.message || "Please check your details." };
+      }
+      return { ok: false, message: "We could not make the account. Please try again." };
+    }).catch(function () {
+      return { ok: false, message: OFFLINE_MESSAGE };
+    });
+  }
+
+  function cloudLogIn(email, password) {
+    return api("/auth/login", {
+      method: "POST",
+      body: { email: email, password: password }
+    }).then(function (res) {
+      if (res.status === 200 && res.data.token && res.data.user) {
+        var user = { name: res.data.user.name, email: res.data.user.email };
+        saveCloudSession(res.data.token, user);
+        return { ok: true, user: user };
+      }
+      if (res.status === 401) {
+        return { ok: false, message: res.data.message || WRONG_MESSAGE };
+      }
+      if (res.status === 400) {
+        return { ok: false, message: res.data.message || "Please check your details." };
+      }
+      return { ok: false, message: "We could not log you in. Please try again." };
+    }).catch(function () {
+      return { ok: false, message: OFFLINE_MESSAGE };
+    });
+  }
+
+  function cloudLogOut() {
+    var token = readToken();
+    clearCloudSession();
+    if (!token) return Promise.resolve({ ok: true });
+    return api("/auth/logout", { method: "POST", token: token }).then(function () {
+      return { ok: true };
+    }).catch(function () {
+      return { ok: true };
+    });
+  }
+
+  function cloudRefresh() {
+    var token = readToken();
+    if (!token) {
+      clearCloudSession();
+      return Promise.resolve(null);
+    }
+    return api("/auth/user", { token: token }).then(function (res) {
+      if (res.status === 401) {
+        clearCloudSession();
+        return null;
+      }
+      if (res.status >= 400 || !res.data.user) {
+        return readCloudUser();
+      }
+      var user = { name: res.data.user.name, email: res.data.user.email };
+      saveCloudSession(token, user);
+      return user;
+    }).catch(function () {
+      /* No internet or the server is down: keep the saved user. */
+      return readCloudUser();
+    });
   }
 
   /* ---------- public API ---------- */
 
   function signUp(input) {
+    input = input || {};
     var name = cleanName(input.name);
     var email = cleanEmail(input.email);
     var password = String(input.password || "");
 
+    if (cloud) {
+      if (name.length < 1) {
+        return Promise.resolve({ ok: false, message: "Please type your name." });
+      }
+      if (name.length > 40) {
+        return Promise.resolve({ ok: false, message: "Use 40 characters or less for the name." });
+      }
+      if (!EMAIL_RE.test(email)) {
+        return Promise.resolve({ ok: false, message: "Please type a valid email address." });
+      }
+      if (password.length < 8) {
+        return Promise.resolve({ ok: false, message: "Use at least 8 characters for the password." });
+      }
+      if (password.length > 100) {
+        return Promise.resolve({ ok: false, message: "Use 100 characters or less for the password." });
+      }
+      return cloudSignUp(name, email, password);
+    }
+
     if (name.length < 2) {
       return Promise.resolve({ ok: false, message: "Please type your name." });
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!EMAIL_RE.test(email)) {
       return Promise.resolve({ ok: false, message: "Please type a valid email address." });
     }
     if (password.length < 6) {
       return Promise.resolve({ ok: false, message: "Use at least 6 characters for the password." });
-    }
-
-    if (cloud) {
-      return api("/auth/v1/signup", {
-        method: "POST",
-        body: { email: email, password: password, data: { name: name } }
-      }).then(function (res) {
-        if (res.status >= 400) {
-          var msg = res.data.msg || res.data.error_description || res.data.message || "";
-          if (/already/i.test(msg)) {
-            return { ok: false, message: "This email already has an account. Please log in." };
-          }
-          return { ok: false, message: "We could not make the account. Please try again." };
-        }
-        if (!res.data.access_token) {
-          return {
-            ok: false,
-            needsConfirm: true,
-            message: "Account made. Open the email we sent, confirm it, then log in."
-          };
-        }
-        var user = toUser(res.data.user);
-        saveSession({ token: res.data.access_token, user: user });
-        return { ok: true, user: user };
-      }).catch(function () {
-        return { ok: false, message: "No connection. Please try again." };
-      });
     }
 
     var users = readUsers();
@@ -172,30 +283,28 @@
   }
 
   function logIn(input) {
+    input = input || {};
     var email = cleanEmail(input.email);
     var password = String(input.password || "");
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (cloud) {
+      if (!EMAIL_RE.test(email)) {
+        return Promise.resolve({ ok: false, message: "Please type a valid email address." });
+      }
+      if (!password) {
+        return Promise.resolve({ ok: false, message: "Please type your password." });
+      }
+      if (password.length > 100) {
+        return Promise.resolve({ ok: false, message: WRONG_MESSAGE });
+      }
+      return cloudLogIn(email, password);
+    }
+
+    if (!EMAIL_RE.test(email)) {
       return Promise.resolve({ ok: false, message: "Please type a valid email address." });
     }
     if (!password) {
       return Promise.resolve({ ok: false, message: "Please type your password." });
-    }
-
-    if (cloud) {
-      return api("/auth/v1/token?grant_type=password", {
-        method: "POST",
-        body: { email: email, password: password }
-      }).then(function (res) {
-        if (res.status >= 400 || !res.data.access_token) {
-          return { ok: false, message: "Email or password is not correct." };
-        }
-        var user = toUser(res.data.user);
-        saveSession({ token: res.data.access_token, user: user });
-        return { ok: true, user: user };
-      }).catch(function () {
-        return { ok: false, message: "No connection. Please try again." };
-      });
     }
 
     var users = readUsers();
@@ -209,36 +318,21 @@
   }
 
   function logOut() {
-    var session = readSession();
+    if (cloud) return cloudLogOut();
     saveSession(null);
-    if (cloud && session && session.token && session.token !== "local") {
-      api("/auth/v1/logout", { method: "POST", token: session.token }).catch(function () {});
-    }
     return Promise.resolve({ ok: true });
   }
 
   function currentUser() {
+    if (cloud) return readCloudUser();
     var session = readSession();
     return session && session.user ? session.user : null;
   }
 
-  /* Check a saved cloud session on page load. Local sessions need no check. */
+  /* Check a saved cloud session. Local sessions need no check. */
   function refresh() {
-    var session = readSession();
-    if (!cloud || !session || !session.token || session.token === "local") {
-      return Promise.resolve(currentUser());
-    }
-    return api("/auth/v1/user", { token: session.token }).then(function (res) {
-      if (res.status >= 400) {
-        saveSession(null);
-        return null;
-      }
-      var user = toUser(res.data);
-      saveSession({ token: session.token, user: user });
-      return user;
-    }).catch(function () {
-      return currentUser();
-    });
+    if (!cloud) return Promise.resolve(currentUser());
+    return cloudRefresh();
   }
 
   function guard() {
