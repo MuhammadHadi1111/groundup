@@ -113,10 +113,10 @@ check("pure helper getLessonBackTarget returns hardware.html",
 check("pure helper getLessonNextTarget returns hardware.html for last hardware lesson",
   sandbox.window.getLessonNextTarget("hardware", null, true) === "hardware.html");
 
-/* ---------- 6. sw.js is bumped to v8 ---------- */
+/* ---------- 6. sw.js is bumped to v12 ---------- */
 
 const sw = read("sw.js");
-check("sw.js VERSION is v9", /VERSION\s*=\s*"v9"/.test(sw));
+check("sw.js VERSION is v12", /VERSION\s*=\s*"v12"/.test(sw));
 
 console.log("");
 console.log(passed + " passed, " + failed + " failed");

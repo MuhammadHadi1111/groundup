@@ -31,7 +31,7 @@ body {
   font-family: var(--font);
   font-size: 17px;
   line-height: 1.6;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 a { color: var(--teal); }
@@ -443,7 +443,7 @@ p { margin: 0 0 14px; }
   position: relative;
   min-height: 100svh;
   isolation: isolate;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .topbar {
