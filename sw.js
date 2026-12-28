@@ -6,7 +6,7 @@
  * To push an update to visitors, change VERSION below.
  * The old cache is removed the next time a visitor opens the site online.
  */
-var VERSION = "v12";
+var VERSION = "v13";
 var CACHE = "groundup-" + VERSION;
 
 var FILES = [
@@ -23,10 +23,12 @@ var FILES = [
   "lang-lesson.html",
   "parts.html",
   "part.html",
+  "editor.html",
   "manifest.webmanifest",
   "assets/css/style.css",
   "assets/css/lessons.css",
   "assets/css/parts.css",
+  "assets/css/editor.css",
   "assets/js/config.js",
   "assets/js/auth.js",
   "assets/js/forms.js",
@@ -40,6 +42,7 @@ var FILES = [
   "assets/js/parts.js",
   "assets/js/part.js",
   "assets/js/lesson.js",
+  "assets/js/editor.js",
   "assets/js/languages-data.js",
   "assets/js/languages.js",
   "assets/js/language.js",
