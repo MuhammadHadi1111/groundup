@@ -6,7 +6,7 @@
  * To push an update to visitors, change VERSION below.
  * The old cache is removed the next time a visitor opens the site online.
  */
-var VERSION = "v13";
+var VERSION = "v14";
 var CACHE = "groundup-" + VERSION;
 
 var FILES = [
