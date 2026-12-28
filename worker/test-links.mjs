@@ -50,7 +50,7 @@ check("part.html has no link to software.html", !/software\.html/.test(part));
 /* ---------- 4. home.html keeps the chooser and both track cards ---------- */
 
 const home = read("home.html");
-check("home.html links to lessons.html", /lessons\.html/.test(home));
+check("home.html links to lessons.html", /lessons\.htmml/.test(home));
 check("home.html links to hardware.html", /hardware\.html/.test(home));
 check("home.html links to software.html", /software\.html/.test(home));
 check("home.html has no Parts card", !/<h2>\s*Parts\s*<\/h2>/.test(home));
@@ -113,10 +113,10 @@ check("pure helper getLessonBackTarget returns hardware.html",
 check("pure helper getLessonNextTarget returns hardware.html for last hardware lesson",
   sandbox.window.getLessonNextTarget("hardware", null, true) === "hardware.html");
 
-/* ---------- 6. sw.js is bumped to v13 ---------- */
+/* ---------- 6. sw.js is bumped to v14 ---------- */
 
 const sw = read("sw.js");
-check("sw.js VERSION is v13", /VERSION\s*=\s*"v13"/.test(sw));
+check("sw.js VERSION is v14", /VERSION\s*=\s*"v14"/.test(sw));
 
 console.log("");
 console.log(passed + " passed, " + failed + " failed");
