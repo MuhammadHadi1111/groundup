@@ -1,5 +1,6 @@
 /* Lessons chooser: two big cards, Hardware and Software,
-   each with a done count, linking to its track page. */
+   each with a done count, linking to its track page.
+   An Editor card follows them, linking to editor.html. */
 (function () {
   "use strict";
 
@@ -46,6 +47,34 @@
       li.appendChild(link);
       wrap.appendChild(li);
     });
+
+    var editorLi = document.createElement("li");
+    editorLi.className = "card";
+
+    var editorLink = document.createElement("a");
+    editorLink.className = "card-link";
+    editorLink.href = "editor.html";
+
+    var editorHead = document.createElement("div");
+    editorHead.className = "card-head";
+
+    var editorTitle = document.createElement("h2");
+    editorTitle.textContent = "Editor";
+
+    var editorTag = document.createElement("span");
+    editorTag.className = "tag";
+    editorTag.textContent = "Open";
+
+    editorHead.appendChild(editorTitle);
+    editorHead.appendChild(editorTag);
+
+    var editorText = document.createElement("p");
+    editorText.textContent = "Write HTML, CSS and JavaScript. Run it and see the result.";
+
+    editorLink.appendChild(editorHead);
+    editorLink.appendChild(editorText);
+    editorLi.appendChild(editorLink);
+    wrap.appendChild(editorLi);
   }
 
   function showHint() {
