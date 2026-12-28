@@ -33,24 +33,33 @@
     <a class="back-link" href="home.html">&larr; Home</a>
 
     <h1>Editor</h1>
-    <p class="page-sub">Write HTML, CSS and JavaScript. Run it and see the result. Your code stays on this device.</p>
+    <p class="page-sub">Pick a language, write code and press Run. Your code stays on this device.</p>
 
-    <section class="editor-grid" aria-label="Code boxes">
-      <div class="editor-field">
-        <label class="editor-label" for="editor-html">HTML</label>
-        <textarea class="editor-code" id="editor-html" name="html" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea>
-      </div>
+    <div class="editor-lang">
+      <label class="editor-label" for="editor-language">Language</label>
+      <select class="editor-select" id="editor-language" name="language">
+        <option value="html">HTML</option>
+        <option value="css">CSS</option>
+        <option value="javascript">JavaScript</option>
+        <option value="python">Python</option>
+        <option value="java">Java</option>
+        <option value="c">C</option>
+        <option value="cpp">C++</option>
+        <option value="csharp">C#</option>
+        <option value="typescript">TypeScript</option>
+        <option value="php">PHP</option>
+        <option value="ruby">Ruby</option>
+        <option value="sql">SQL</option>
+        <option value="bash">Bash</option>
+        <option value="lua">Lua</option>
+        <option value="r">R</option>
+      </select>
+    </div>
 
-      <div class="editor-field">
-        <label class="editor-label" for="editor-css">CSS</label>
-        <textarea class="editor-code" id="editor-css" name="css" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea>
-      </div>
-
-      <div class="editor-field">
-        <label class="editor-label" for="editor-js">JavaScript</label>
-        <textarea class="editor-code" id="editor-js" name="js" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea>
-      </div>
-    </section>
+    <div class="editor-field">
+      <label class="editor-label" for="editor-code">Code</label>
+      <textarea class="editor-code" id="editor-code" name="code" rows="14" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea>
+    </div>
 
     <div class="editor-actions">
       <button class="btn" id="editor-run" type="button">Run</button>
@@ -61,6 +70,7 @@
 
     <p class="section-title">Result</p>
     <iframe class="editor-preview" id="editor-preview" title="Preview of your code" sandbox="allow-scripts" srcdoc=""></iframe>
+    <pre class="editor-output" id="editor-output" hidden></pre>
   </main>
 
   <footer class="wrap site-foot">
