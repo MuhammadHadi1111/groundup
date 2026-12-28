@@ -50,7 +50,7 @@ check("part.html has no link to software.html", !/software\.html/.test(part));
 /* ---------- 4. home.html keeps the chooser and both track cards ---------- */
 
 const home = read("home.html");
-check("home.html links to lessons.html", /lessons\.htmml/.test(home));
+check("home.html links to lessons.html", /lessons\.html/.test(home));
 check("home.html links to hardware.html", /hardware\.html/.test(home));
 check("home.html links to software.html", /software\.html/.test(home));
 check("home.html has no Parts card", !/<h2>\s*Parts\s*<\/h2>/.test(home));
